@@ -6,7 +6,7 @@ Authors: Kim Morrison
 
 module
 
-public import HexGF2Mathlib.Field
+public import HexGF2Theory.Field
 public import Mathlib.Algebra.Ring.MinimalAxioms
 public import Mathlib.Algebra.Field.MinimalAxioms
 public import Mathlib.RingTheory.EuclideanDomain
@@ -17,16 +17,16 @@ public section
 Mathlib algebraic structure on the packed `hex-gf2` types.
 
 `SPEC/design-principles.md` principle 2 puts Mathlib typeclass instances on an
-executable type in the `*-mathlib` companion. The instances here are built from
+executable type in the `*-theory` companion. The instances here are built from
 the laws `hex-gf2` already proves, through Mathlib's minimal-axioms
 constructors, so the ring and field operations stay the executable ones: `*` on
 a `CommRing Hex.GF2Poly` is still packed carry-less multiplication, not a
 transported copy of it. Building them by transport along
-{name}`HexGF2Mathlib.GF2Poly.equiv` instead would give the right laws attached
+{name}`HexGF2Theory.GF2Poly.equiv` instead would give the right laws attached
 to the wrong operations.
 -/
 
-namespace HexGF2Mathlib
+namespace HexGF2Theory
 
 open Hex
 
@@ -261,4 +261,4 @@ end Checks
 
 end GF2nPoly
 
-end HexGF2Mathlib
+end HexGF2Theory

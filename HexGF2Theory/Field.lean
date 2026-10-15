@@ -6,7 +6,7 @@ Authors: Kim Morrison
 
 module
 
-public import HexGF2Mathlib.Basic
+public import HexGF2Theory.Basic
 public import HexGFqField
 public import Mathlib.Data.Fintype.Card
 
@@ -17,12 +17,12 @@ Identification definitions between the packed `HexGF2` extension-field
 wrappers and the generic quotient-ring finite-field construction.
 
 This module reuses the packed-polynomial conversion layer from
-`HexGF2Mathlib.Basic` to package both the single-word `GF2n` surface and the
+`HexGF2Theory.Basic` to package both the single-word `GF2n` surface and the
 arbitrary-degree `GF2nPoly` surface as Mathlib `RingEquiv`s with the
 generic `Hex.GFqField.FiniteField` model over `Hex.FpPoly 2`.
 -/
 
-namespace HexGF2Mathlib
+namespace HexGF2Theory
 
 open Hex
 
@@ -38,36 +38,36 @@ instance instPrimeModulusTwo : Hex.ZMod64.PrimeModulus 2 :=
 
 /-- Degree is preserved across the `GF2Poly → FpPoly 2` bridge. -/
 private theorem natDegree_toFpPoly (p : Hex.GF2Poly) :
-    Hex.FpPoly.degree (HexGF2Mathlib.GF2Poly.toFpPoly p) = p.natDegree := by
+    Hex.FpPoly.degree (HexGF2Theory.GF2Poly.toFpPoly p) = p.natDegree := by
   unfold Hex.FpPoly.degree Hex.GF2Poly.natDegree
   unfold Hex.DensePoly.natDegree
-  rw [HexGF2Mathlib.GF2Poly.degree?_toFpPoly]
+  rw [HexGF2Theory.GF2Poly.degree?_toFpPoly]
 
 /-- Packed remainder reduction transports across the `GF2Poly ≃+* FpPoly 2`
 conversion layer to the generic quotient-ring reduction `GFqRing.reduceMod`.
 Shared by the single-word and arbitrary-degree correspondences below. -/
 private theorem toFpPoly_reduceMod (p g : Hex.GF2Poly) (hgdeg : 0 < g.natDegree) :
-    HexGF2Mathlib.GF2Poly.toFpPoly (p % g) =
-      Hex.GFqRing.reduceMod (HexGF2Mathlib.GF2Poly.toFpPoly g)
-        (HexGF2Mathlib.GF2Poly.toFpPoly p) := by
+    HexGF2Theory.GF2Poly.toFpPoly (p % g) =
+      Hex.GFqRing.reduceMod (HexGF2Theory.GF2Poly.toFpPoly g)
+        (HexGF2Theory.GF2Poly.toFpPoly p) := by
   have hgne : g ≠ 0 := by
     intro h; rw [h] at hgdeg; simp [Hex.GF2Poly.natDegree, Hex.GF2Poly.degree?] at hgdeg
-  have hgdeg' : 0 < Hex.FpPoly.degree (HexGF2Mathlib.GF2Poly.toFpPoly g) := by
+  have hgdeg' : 0 < Hex.FpPoly.degree (HexGF2Theory.GF2Poly.toFpPoly g) := by
     rw [natDegree_toFpPoly]; exact hgdeg
   have hdeglt :
-      Hex.FpPoly.degree (HexGF2Mathlib.GF2Poly.toFpPoly (p % g)) <
-        Hex.FpPoly.degree (HexGF2Mathlib.GF2Poly.toFpPoly g) := by
+      Hex.FpPoly.degree (HexGF2Theory.GF2Poly.toFpPoly (p % g)) <
+        Hex.FpPoly.degree (HexGF2Theory.GF2Poly.toFpPoly g) := by
     rw [natDegree_toFpPoly, natDegree_toFpPoly]
     rcases Hex.GF2Poly.mod_degree_lt p g hgne with hz | hlt
     · rw [Hex.GF2Poly.eq_zero_of_isZero hz]
       simpa [Hex.GF2Poly.natDegree, Hex.GF2Poly.degree?] using hgdeg
     · exact hlt
   have heucl :
-      HexGF2Mathlib.GF2Poly.toFpPoly p =
-        HexGF2Mathlib.GF2Poly.toFpPoly (p % g) +
-          HexGF2Mathlib.GF2Poly.toFpPoly (p / g) * HexGF2Mathlib.GF2Poly.toFpPoly g := by
+      HexGF2Theory.GF2Poly.toFpPoly p =
+        HexGF2Theory.GF2Poly.toFpPoly (p % g) +
+          HexGF2Theory.GF2Poly.toFpPoly (p / g) * HexGF2Theory.GF2Poly.toFpPoly g := by
     conv_lhs => rw [← Hex.GF2Poly.div_mul_add_mod p g]
-    rw [HexGF2Mathlib.GF2Poly.toFpPoly_add, HexGF2Mathlib.GF2Poly.toFpPoly_mul,
+    rw [HexGF2Theory.GF2Poly.toFpPoly_add, HexGF2Theory.GF2Poly.toFpPoly_mul,
       Hex.FpPoly.add_comm]
   rw [heucl, Hex.GFqRing.reduceMod_add_mul_self_right _ hgdeg']
   exact (Hex.GFqRing.reduceMod_eq_self_of_degree_lt _ _ hdeglt).symm
@@ -82,7 +82,7 @@ variable {hirr : Hex.GF2Poly.Irreducible (Hex.GF2Poly.ofUInt64Monic irr n)}
 representation. -/
 @[expose]
 def modulusFpPoly : Hex.FpPoly 2 :=
-  HexGF2Mathlib.GF2Poly.toFpPoly (Hex.GF2Poly.ofUInt64Monic irr n)
+  HexGF2Theory.GF2Poly.toFpPoly (Hex.GF2Poly.ofUInt64Monic irr n)
 
 include hn hn64 in
 /-- The generic `FpPoly 2` modulus inherits positive degree from the packed
@@ -90,7 +90,7 @@ single-word modulus, whose degree is the fixed extension degree `n > 0`. -/
 theorem modulusFpPoly_degree_pos : 0 < Hex.FpPoly.degree (modulusFpPoly (n := n) (irr := irr)) := by
   unfold Hex.FpPoly.degree modulusFpPoly
   unfold Hex.DensePoly.natDegree
-  rw [HexGF2Mathlib.GF2Poly.degree?_toFpPoly,
+  rw [HexGF2Theory.GF2Poly.degree?_toFpPoly,
     Hex.GF2Poly.degree?_ofUInt64Monic_of_lt_64 irr hn64]
   simpa using hn
 
@@ -99,7 +99,7 @@ include hirr in
 conversion layer. -/
 theorem modulusFpPoly_irreducible :
     Hex.FpPoly.Irreducible (modulusFpPoly (n := n) (irr := irr)) :=
-  HexGF2Mathlib.GF2Poly.irreducible_toFpPoly hirr
+  HexGF2Theory.GF2Poly.irreducible_toFpPoly hirr
 
 include hn hn64 hirr in
 /-- The generic finite-field model corresponding to the packed single-word
@@ -120,7 +120,7 @@ def toGeneric (x : Hex.GF2n n irr hn hn64 hirr) :
     (modulusFpPoly_degree_pos (n := n) (irr := irr) (hn := hn) (hn64 := hn64))
     prime_two
     (modulusFpPoly_irreducible (n := n) (irr := irr) (hirr := hirr))
-    (HexGF2Mathlib.GF2Poly.toFpPoly (Hex.GF2n.toPolyWord x.val))
+    (HexGF2Theory.GF2Poly.toFpPoly (Hex.GF2n.toPolyWord x.val))
 
 /-- Repack the canonical representative of a generic quotient-field element as a
 single-word `GF(2^n)` element. -/
@@ -129,7 +129,7 @@ def ofGeneric
     Hex.GF2n n irr hn hn64 hirr :=
   Hex.GF2n.reduce
     (n := n) (irr := irr)
-    ((((HexGF2Mathlib.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).toWords).getD 0 0))
+    ((((HexGF2Theory.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).toWords).getD 0 0))
 
 /-! Bridge helpers: the single-word reduction `Hex.GF2n.reduce` reads back the
 polynomial residue modulo the field modulus, `toFpPoly` commutes with the
@@ -139,10 +139,10 @@ representatives. These let the four `≃+*` obligations follow by composing the
 
 /-- Degree is preserved across the `FpPoly 2 → GF2Poly` bridge. -/
 private theorem natDegree_ofFpPoly (P : Hex.FpPoly 2) :
-    (HexGF2Mathlib.GF2Poly.ofFpPoly P).natDegree = Hex.FpPoly.degree P := by
-  have hdeg? : (HexGF2Mathlib.GF2Poly.ofFpPoly P).degree? = P.degree? := by
-    have h := HexGF2Mathlib.GF2Poly.degree?_toFpPoly (HexGF2Mathlib.GF2Poly.ofFpPoly P)
-    rw [HexGF2Mathlib.GF2Poly.toFpPoly_ofFpPoly] at h
+    (HexGF2Theory.GF2Poly.ofFpPoly P).natDegree = Hex.FpPoly.degree P := by
+  have hdeg? : (HexGF2Theory.GF2Poly.ofFpPoly P).degree? = P.degree? := by
+    have h := HexGF2Theory.GF2Poly.degree?_toFpPoly (HexGF2Theory.GF2Poly.ofFpPoly P)
+    rw [HexGF2Theory.GF2Poly.toFpPoly_ofFpPoly] at h
     exact h.symm
   unfold Hex.GF2Poly.natDegree Hex.FpPoly.degree
   rw [hdeg?]
@@ -275,9 +275,9 @@ include hn hn64 in
 /-- `toFpPoly` carries the `GF2Poly` reduction by the field modulus to the
 `FpPoly` quotient reduction by the transported modulus. -/
 private theorem toFpPoly_mod_modulus (p : Hex.GF2Poly) :
-    HexGF2Mathlib.GF2Poly.toFpPoly (p % Hex.GF2Poly.ofUInt64Monic irr n)
+    HexGF2Theory.GF2Poly.toFpPoly (p % Hex.GF2Poly.ofUInt64Monic irr n)
       = Hex.GFqRing.reduceMod (modulusFpPoly (n := n) (irr := irr))
-          (HexGF2Mathlib.GF2Poly.toFpPoly p) := by
+          (HexGF2Theory.GF2Poly.toFpPoly p) := by
   rw [toFpPoly_reduceMod p (Hex.GF2Poly.ofUInt64Monic irr n)
     (by rw [Hex.GF2Poly.natDegree_ofUInt64Monic_of_lt_64 irr hn64]; exact hn)]
   rfl
@@ -288,8 +288,8 @@ polynomial. -/
 private theorem reduceMod_modulusFpPoly_toFpPoly_of_reduced (p : Hex.GF2Poly)
     (hred : p.isZero = true ∨ p.natDegree < n) :
     Hex.GFqRing.reduceMod (modulusFpPoly (n := n) (irr := irr))
-        (HexGF2Mathlib.GF2Poly.toFpPoly p)
-      = HexGF2Mathlib.GF2Poly.toFpPoly p := by
+        (HexGF2Theory.GF2Poly.toFpPoly p)
+      = HexGF2Theory.GF2Poly.toFpPoly p := by
   apply Hex.GFqRing.reduceMod_eq_self_of_degree_lt
   rw [natDegree_toFpPoly, natDegree_modulusFpPoly (hn64 := hn64)]
   rcases hred with h | h
@@ -308,14 +308,14 @@ theorem ofGeneric_toGeneric (x : Hex.GF2n n irr hn hn64 hirr) :
   have hrepr :
       Hex.GFqField.repr
           (toGeneric (n := n) (irr := irr) (hn := hn) (hn64 := hn64) (hirr := hirr) x)
-        = HexGF2Mathlib.GF2Poly.toFpPoly (Hex.GF2Poly.ofUInt64 x.val) := by
+        = HexGF2Theory.GF2Poly.toFpPoly (Hex.GF2Poly.ofUInt64 x.val) := by
     simp only [toGeneric, Hex.GF2n.toPolyWord, Hex.GFqField.repr_ofPoly]
     exact reduceMod_modulusFpPoly_toFpPoly_of_reduced (n := n) (irr := irr) (hn := hn)
       (hn64 := hn64) _ hxred
   apply eq_of_val_eq
   apply Hex.GF2Poly.ofUInt64_injective
   simp only [ofGeneric]
-  rw [ofUInt64_reduce_val, hrepr, HexGF2Mathlib.GF2Poly.ofFpPoly_toFpPoly,
+  rw [ofUInt64_reduce_val, hrepr, HexGF2Theory.GF2Poly.ofFpPoly_toFpPoly,
     ofUInt64_toWords_getD_of_reduced _ (hxred.imp_right (fun h => Nat.lt_trans h hn64))]
   exact Hex.GF2Poly.mod_eq_self_of_reduced _ _
     (hxred.imp_right
@@ -329,8 +329,8 @@ theorem toGeneric_ofGeneric
     toGeneric (n := n) (irr := irr) (hn := hn) (hn64 := hn64) (hirr := hirr)
         (ofGeneric (n := n) (irr := irr) (hn := hn) (hn64 := hn64) (hirr := hirr) x) = x := by
   have hofred :
-      (HexGF2Mathlib.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).isZero = true
-        ∨ (HexGF2Mathlib.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).natDegree < 64 := by
+      (HexGF2Theory.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).isZero = true
+        ∨ (HexGF2Theory.GF2Poly.ofFpPoly (Hex.GFqField.repr x)).natDegree < 64 := by
     right
     rw [natDegree_ofFpPoly]
     have hlt := Hex.GFqField.degree_repr_lt_degree x
@@ -345,7 +345,7 @@ theorem toGeneric_ofGeneric
   simp only [toGeneric, ofGeneric, Hex.GF2n.toPolyWord, Hex.GFqField.repr_ofPoly]
   rw [ofUInt64_reduce_val, toFpPoly_mod_modulus (hn := hn) (hn64 := hn64),
     Hex.GFqRing.reduceMod_idem,
-    ofUInt64_toWords_getD_of_reduced _ hofred, HexGF2Mathlib.GF2Poly.toFpPoly_ofFpPoly,
+    ofUInt64_toWords_getD_of_reduced _ hofred, HexGF2Theory.GF2Poly.toFpPoly_ofFpPoly,
     Hex.GFqRing.reduceMod_eq_self_of_degree_lt _ _ (Hex.GFqField.degree_repr_lt_degree x)]
 
 /-- The single-word embedding is additive: packed `XOR`-then-reduce agrees with
@@ -360,7 +360,7 @@ theorem toGeneric_add (x y : Hex.GF2n n irr hn hn64 hirr) :
   simp only [toGeneric, Hex.GF2n.toPolyWord, Hex.GFqField.toQuotient_add,
     Hex.GFqField.toQuotient_ofPoly, Hex.GFqRing.repr_ofPoly, Hex.GFqRing.repr_add_ofPoly]
   rw [ofUInt64_add_val, toFpPoly_mod_modulus (hn := hn) (hn64 := hn64),
-    HexGF2Mathlib.GF2Poly.toFpPoly_add, Hex.GFqRing.reduceMod_idem]
+    HexGF2Theory.GF2Poly.toFpPoly_add, Hex.GFqRing.reduceMod_idem]
 
 /-- The single-word embedding is multiplicative: the packed carry-less
 multiply-then-reduce agrees with multiplication in the generic quotient field. -/
@@ -374,7 +374,7 @@ theorem toGeneric_mul (x y : Hex.GF2n n irr hn hn64 hirr) :
   simp only [toGeneric, Hex.GF2n.toPolyWord, Hex.GFqField.toQuotient_mul,
     Hex.GFqField.toQuotient_ofPoly, Hex.GFqRing.repr_ofPoly, Hex.GFqRing.repr_mul_ofPoly]
   rw [ofUInt64_mul_val, toFpPoly_mod_modulus (hn := hn) (hn64 := hn64),
-    HexGF2Mathlib.GF2Poly.toFpPoly_mul, Hex.GFqRing.reduceMod_idem]
+    HexGF2Theory.GF2Poly.toFpPoly_mul, Hex.GFqRing.reduceMod_idem]
 
 /-- The packed single-word field wrapper is ring-equivalent to the generic
 finite-field construction over the transported modulus. -/
@@ -448,20 +448,20 @@ def reducedPackedRepEquiv : Hex.GF2nPoly f hirr ≃ ReducedPackedRep f where
 
 /-- Encode a reduced packed representative as a bounded binary index. -/
 def reducedPackedRepIndex (x : ReducedPackedRep f) : Fin (2 ^ f.natDegree) :=
-  ⟨HexGF2Mathlib.GF2Poly.toNat x.1, HexGF2Mathlib.GF2Poly.toNat_lt_of_degree_lt x.2⟩
+  ⟨HexGF2Theory.GF2Poly.toNat x.1, HexGF2Theory.GF2Poly.toNat_lt_of_degree_lt x.2⟩
 
 /-- Decode a bounded binary index into the corresponding reduced packed
 representative. -/
 def reducedPackedRepOfIndex (i : Fin (2 ^ f.natDegree)) : ReducedPackedRep f :=
-  ⟨HexGF2Mathlib.GF2Poly.ofNatBelowDegree f.natDegree i.1,
-    HexGF2Mathlib.GF2Poly.ofNatBelowDegree_reduced f.natDegree i⟩
+  ⟨HexGF2Theory.GF2Poly.ofNatBelowDegree f.natDegree i.1,
+    HexGF2Theory.GF2Poly.ofNatBelowDegree_reduced f.natDegree i⟩
 
 /-- Decoding a bounded index and re-encoding it returns the index. -/
 @[simp, grind =]
 theorem reducedPackedRepIndex_ofIndex (i : Fin (2 ^ f.natDegree)) :
     reducedPackedRepIndex (f := f) (reducedPackedRepOfIndex (f := f) i) = i := by
   apply Fin.ext
-  exact HexGF2Mathlib.GF2Poly.toNat_ofNatBelowDegree f.natDegree i
+  exact HexGF2Theory.GF2Poly.toNat_ofNatBelowDegree f.natDegree i
 
 /-- Encoding a reduced representative and decoding it returns the
 representative. -/
@@ -471,7 +471,7 @@ theorem reducedPackedRepOfIndex_index (x : ReducedPackedRep f) :
   cases x with
   | mk p hp =>
       apply Subtype.ext
-      exact HexGF2Mathlib.GF2Poly.ofNatBelowDegree_toNat hp
+      exact HexGF2Theory.GF2Poly.ofNatBelowDegree_toNat hp
 
 /-- Reduced packed representatives are equivalent to the finite binary index
 space determined by the modulus degree. -/
@@ -485,7 +485,7 @@ def reducedPackedRepFinEquiv : ReducedPackedRep f ≃ Fin (2 ^ f.natDegree) wher
 representation. -/
 @[expose]
 def modulusFpPoly : Hex.FpPoly 2 :=
-  HexGF2Mathlib.GF2Poly.toFpPoly f
+  HexGF2Theory.GF2Poly.toFpPoly f
 
 include hdeg in
 /-- The generic `FpPoly 2` modulus inherits positive degree from the packed
@@ -502,7 +502,7 @@ exactly as the single-word `GF2n` wrapper requires `hn : 0 < n` above; the
 theorem modulusFpPoly_degree_pos : 0 < Hex.FpPoly.degree (modulusFpPoly (f := f)) := by
   unfold Hex.FpPoly.degree modulusFpPoly
   unfold Hex.DensePoly.natDegree
-  rw [HexGF2Mathlib.GF2Poly.degree?_toFpPoly]
+  rw [HexGF2Theory.GF2Poly.degree?_toFpPoly]
   exact hdeg
 
 include hirr in
@@ -510,7 +510,7 @@ include hirr in
 conversion layer. -/
 theorem modulusFpPoly_irreducible :
     Hex.FpPoly.Irreducible (modulusFpPoly (f := f)) :=
-  HexGF2Mathlib.GF2Poly.irreducible_toFpPoly hirr
+  HexGF2Theory.GF2Poly.irreducible_toFpPoly hirr
 
 include hirr hdeg in
 /-- The generic finite-field model corresponding to the packed arbitrary-degree
@@ -531,18 +531,18 @@ def toGeneric (x : Hex.GF2nPoly f hirr) :
     (modulusFpPoly_degree_pos (f := f) (hdeg := hdeg))
     prime_two
     (modulusFpPoly_irreducible (f := f) (hirr := hirr))
-    (HexGF2Mathlib.GF2Poly.toFpPoly x.val)
+    (HexGF2Theory.GF2Poly.toFpPoly x.val)
 
 /-- Repack the canonical representative of a generic quotient-field element as a
 packed `GF(2^n)` residue. -/
 def ofGeneric (x : GenericFiniteField (f := f) (hirr := hirr) (hdeg := hdeg)) :
     Hex.GF2nPoly f hirr :=
-  Hex.GF2nPoly.reducePoly (f := f) (HexGF2Mathlib.GF2Poly.ofFpPoly (Hex.GFqField.repr x))
+  Hex.GF2nPoly.reducePoly (f := f) (HexGF2Theory.GF2Poly.ofFpPoly (Hex.GFqField.repr x))
 
 /-- `FpPoly.degree` of a transported packed polynomial equals its packed degree. -/
 theorem natDegree_toFpPoly (q : Hex.GF2Poly) :
-    Hex.FpPoly.degree (HexGF2Mathlib.GF2Poly.toFpPoly q) = q.natDegree :=
-  _root_.HexGF2Mathlib.natDegree_toFpPoly q
+    Hex.FpPoly.degree (HexGF2Theory.GF2Poly.toFpPoly q) = q.natDegree :=
+  _root_.HexGF2Theory.natDegree_toFpPoly q
 
 /-- **Reduction-compatibility bridge.** Packed remainder reduction modulo `f`
 transports across the `GF2Poly ≃+* FpPoly 2` conversion layer to the generic
@@ -550,10 +550,10 @@ quotient-ring reduction `GFqRing.reduceMod`. This is the missing transport that
 lets the `GF2nPoly` quotient round-trip / add / mul obligations follow from the
 already-proved packed-level ring equivalence. -/
 theorem toFpPoly_reduceMod (p g : Hex.GF2Poly) (hgdeg : 0 < g.natDegree) :
-    HexGF2Mathlib.GF2Poly.toFpPoly (p % g) =
-      Hex.GFqRing.reduceMod (HexGF2Mathlib.GF2Poly.toFpPoly g)
-        (HexGF2Mathlib.GF2Poly.toFpPoly p) :=
-  _root_.HexGF2Mathlib.toFpPoly_reduceMod p g hgdeg
+    HexGF2Theory.GF2Poly.toFpPoly (p % g) =
+      Hex.GFqRing.reduceMod (HexGF2Theory.GF2Poly.toFpPoly g)
+        (HexGF2Theory.GF2Poly.toFpPoly p) :=
+  _root_.HexGF2Theory.toFpPoly_reduceMod p g hgdeg
 
 /-- Equality of generic finite-field elements from equality of canonical
 representatives. -/
@@ -567,13 +567,13 @@ theorem eq_of_repr_eq
 model is simply its packed value, transported to `FpPoly 2`. -/
 theorem repr_toGeneric (x : Hex.GF2nPoly f hirr) :
     Hex.GFqField.repr (toGeneric (f := f) (hirr := hirr) (hdeg := hdeg) x) =
-      HexGF2Mathlib.GF2Poly.toFpPoly x.val := by
+      HexGF2Theory.GF2Poly.toFpPoly x.val := by
   unfold toGeneric
   rw [Hex.GFqField.repr_ofPoly]
   apply Hex.GFqRing.reduceMod_eq_self_of_degree_lt
   rw [natDegree_toFpPoly]
   show Hex.FpPoly.degree (modulusFpPoly (f := f)) > x.val.natDegree
-  rw [show modulusFpPoly (f := f) = HexGF2Mathlib.GF2Poly.toFpPoly f from rfl, natDegree_toFpPoly]
+  rw [show modulusFpPoly (f := f) = HexGF2Theory.GF2Poly.toFpPoly f from rfl, natDegree_toFpPoly]
   rcases x.val_reduced with hz | hlt
   · rw [Hex.GF2Poly.eq_zero_of_isZero hz]
     simpa [Hex.GF2Poly.natDegree, Hex.GF2Poly.degree?] using hdeg
@@ -586,7 +586,7 @@ theorem ofGeneric_toGeneric (x : Hex.GF2nPoly f hirr) :
     ofGeneric (f := f) (hirr := hirr) (hdeg := hdeg)
       (toGeneric (f := f) (hirr := hirr) (hdeg := hdeg) x) = x := by
   unfold ofGeneric
-  rw [repr_toGeneric, HexGF2Mathlib.GF2Poly.ofFpPoly_toFpPoly]
+  rw [repr_toGeneric, HexGF2Theory.GF2Poly.ofFpPoly_toFpPoly]
   apply Hex.GF2nPoly.eq_of_val_eq
   rw [Hex.GF2nPoly.reducePoly_val_eq_mod]
   exact Hex.GF2Poly.mod_eq_self_of_reduced x.val f x.val_reduced
@@ -600,7 +600,7 @@ theorem toGeneric_ofGeneric (x : GenericFiniteField (f := f) (hirr := hirr) (hde
   rw [repr_toGeneric]
   unfold ofGeneric
   rw [Hex.GF2nPoly.reducePoly_val_eq_mod,
-    toFpPoly_reduceMod _ _ hdeg, HexGF2Mathlib.GF2Poly.toFpPoly_ofFpPoly]
+    toFpPoly_reduceMod _ _ hdeg, HexGF2Theory.GF2Poly.toFpPoly_ofFpPoly]
   exact Hex.GFqRing.reduceMod_eq_self_of_degree_lt _ _
     (Hex.GFqField.degree_repr_lt_degree x)
 
@@ -612,8 +612,8 @@ theorem toGeneric_add (x y : Hex.GF2nPoly f hirr) :
         toGeneric (f := f) (hirr := hirr) (hdeg := hdeg) y) := by
   apply eq_of_repr_eq
   rw [Hex.GFqField.repr_add, repr_toGeneric, repr_toGeneric, repr_toGeneric,
-    Hex.GF2nPoly.add_val, toFpPoly_reduceMod _ _ hdeg, HexGF2Mathlib.GF2Poly.toFpPoly_add,
-    show modulusFpPoly (f := f) = HexGF2Mathlib.GF2Poly.toFpPoly f from rfl]
+    Hex.GF2nPoly.add_val, toFpPoly_reduceMod _ _ hdeg, HexGF2Theory.GF2Poly.toFpPoly_add,
+    show modulusFpPoly (f := f) = HexGF2Theory.GF2Poly.toFpPoly f from rfl]
 
 /-- The packed-quotient embedding is multiplicative. -/
 @[simp, grind =]
@@ -623,8 +623,8 @@ theorem toGeneric_mul (x y : Hex.GF2nPoly f hirr) :
         toGeneric (f := f) (hirr := hirr) (hdeg := hdeg) y) := by
   apply eq_of_repr_eq
   rw [Hex.GFqField.repr_mul, repr_toGeneric, repr_toGeneric, repr_toGeneric,
-    Hex.GF2nPoly.mul_val, toFpPoly_reduceMod _ _ hdeg, HexGF2Mathlib.GF2Poly.toFpPoly_mul,
-    show modulusFpPoly (f := f) = HexGF2Mathlib.GF2Poly.toFpPoly f from rfl]
+    Hex.GF2nPoly.mul_val, toFpPoly_reduceMod _ _ hdeg, HexGF2Theory.GF2Poly.toFpPoly_mul,
+    show modulusFpPoly (f := f) = HexGF2Theory.GF2Poly.toFpPoly f from rfl]
 
 include hdeg in
 /-- The packed arbitrary-degree field wrapper is ring-equivalent to the generic
@@ -656,4 +656,4 @@ theorem fintype_card :
 
 end GF2nPoly
 
-end HexGF2Mathlib
+end HexGF2Theory

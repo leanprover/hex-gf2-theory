@@ -1,4 +1,4 @@
-# hex-gf2-mathlib (depends on hex-gf2 + hex-poly-fp + hex-gfq-field + Mathlib)
+# hex-gf2-theory (depends on hex-gf2 + hex-poly-fp + hex-gfq-field + Mathlib)
 
 Relates hex-gf2's packed bitwise types to the generic finite field
 constructions, using Mathlib's `RingEquiv` so the results are accepted by
@@ -19,7 +19,7 @@ Mathlib's equivalence APIs and compose with other `RingEquiv`s.
 The equivalences are Mathlib's `≃+*`, not a project-local record. Mathlib's
 `RingEquiv` asks only for `Mul` and `Add` on each side, which the executable
 types already have, so a local copy would avoid nothing and would compose with
-nothing, which defeats the purpose of a correspondence library. hex-gfq-mathlib
+nothing, which defeats the purpose of a correspondence library. hex-gfq-theory
 composes the `GF2n` equivalence with the canonical Conway field through
 `RingEquiv.trans`, which is the first leg of the `p = 2` composition that
 library's SPEC describes; the second is `GFq 2 n ≃+* GaloisField 2 n`.
@@ -68,7 +68,7 @@ The computational hex-gf2 library stays Mathlib-free.
 ## Reaching Mathlib's own types
 
 `GF2Poly ≃+* FpPoly 2` lands on a Hex type, not a Mathlib one. `equivPolynomial`
-composes it with `FpPoly p ≃+* Polynomial (ZMod p)` from hex-poly-fp-mathlib to
+composes it with `FpPoly p ≃+* Polynomial (ZMod p)` from hex-poly-fp-theory to
 give `GF2Poly ≃+* Polynomial (ZMod 2)`, which is where a Mathlib user starts. It
 is `noncomputable`, since Mathlib's polynomial multiplication is; the packed
 side stays executable.

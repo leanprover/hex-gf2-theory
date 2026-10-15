@@ -11,7 +11,7 @@ public import HexGF2
 public import HexPolyFp
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Algebra.Ring.Equiv
-public import HexPolyFpMathlib
+public import HexPolyFpTheory
 
 public section
 
@@ -25,13 +25,13 @@ over `Hex.ZMod64 2`, together with the ring equivalence and immediate simp
 lemmas needed by later `GF(2^n)` correspondence modules.
 
 The equivalence is Mathlib's `RingEquiv`, so it composes with other Mathlib
-equivalences: that is what lets `HexGFqMathlib` reach the canonical Conway field
+equivalences: that is what lets `HexGFqTheory` reach the canonical Conway field
 from the packed one through `RingEquiv.trans`. The `Fintype` and cardinality
 results in the `GF(2^n)` modules do not come through it; they are built directly
 from each representation's own bound.
 -/
 
-namespace HexGF2Mathlib
+namespace HexGF2Theory
 
 open Hex
 
@@ -839,7 +839,7 @@ prime-field one, which is what makes the packed representation reachable from
 Mathlib rather than only from the rest of Hex. `noncomputable` because
 Mathlib's polynomial multiplication is; the packed side stays executable. -/
 noncomputable def equivPolynomial : Hex.GF2Poly ≃+* Polynomial (ZMod 2) :=
-  equiv.trans HexPolyFpMathlib.fpPolyEquiv
+  equiv.trans HexPolyFpTheory.fpPolyEquiv
 
 /-- The forward direction of `equivPolynomial` transports the packed value
 through the generic representation.
@@ -849,13 +849,13 @@ normal form, and a `simp` set containing both would rewrite past its left-hand
 side and leave a `toZMod` applied to an `if`. -/
 @[grind =]
 theorem equivPolynomial_apply (q : Hex.GF2Poly) :
-    equivPolynomial q = HexPolyFpMathlib.fpPolyEquiv (toFpPoly q) := by
+    equivPolynomial q = HexPolyFpTheory.fpPolyEquiv (toFpPoly q) := by
   rfl
 
 /-- The inverse direction unpacks a Mathlib polynomial back to packed words. -/
 @[simp, grind =]
 theorem equivPolynomial_symm_apply (P : Polynomial (ZMod 2)) :
-    equivPolynomial.symm P = ofFpPoly (HexPolyFpMathlib.polynomialToFpPoly P) := by
+    equivPolynomial.symm P = ofFpPoly (HexPolyFpTheory.polynomialToFpPoly P) := by
   rfl
 
 /-- Coefficients survive the crossing: bit `i` of the packed representation is
@@ -867,12 +867,12 @@ applied to an `if`, which needs the branchwise cast lemmas to finish. -/
 @[simp, grind =]
 theorem coeff_equivPolynomial (q : Hex.GF2Poly) (i : Nat) :
     (equivPolynomial q).coeff i = if q.coeff i then (1 : ZMod 2) else 0 := by
-  rw [equivPolynomial_apply, HexPolyFpMathlib.fpPolyEquiv_apply,
-    HexPolyFpMathlib.coeff_toMathlibPolynomial, coeff_toFpPoly]
+  rw [equivPolynomial_apply, HexPolyFpTheory.fpPolyEquiv_apply,
+    HexPolyFpTheory.coeff_toMathlibPolynomial, coeff_toFpPoly]
   by_cases h : q.coeff i
-  · rw [ite_eq_left h, ite_eq_left h, HexModArithMathlib.ZMod64.toZMod_one]
-  · rw [ite_eq_right h, ite_eq_right h, HexModArithMathlib.ZMod64.toZMod_zero]
+  · rw [ite_eq_left h, ite_eq_left h, HexModArithTheory.ZMod64.toZMod_one]
+  · rw [ite_eq_right h, ite_eq_right h, HexModArithTheory.ZMod64.toZMod_zero]
 
 end GF2Poly
 
-end HexGF2Mathlib
+end HexGF2Theory

@@ -6,14 +6,14 @@ Authors: Kim Morrison
 
 module
 
-public import HexGF2Mathlib.Basic
-public import HexGF2Mathlib.Field
-public import HexGF2Mathlib.Algebra
+public import HexGF2Theory.Basic
+public import HexGF2Theory.Field
+public import HexGF2Theory.Algebra
 
 public section
 
 /-!
-The `HexGF2Mathlib` library connects the packed `HexGF2` execution path to the
+The `HexGF2Theory` library connects the packed `HexGF2` execution path to the
 generic proof-facing polynomial and finite-field constructions.
 
 It exposes the packed-polynomial equivalence `Hex.GF2Poly ≃+* Hex.FpPoly 2`

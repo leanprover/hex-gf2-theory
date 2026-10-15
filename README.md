@@ -1,4 +1,4 @@
-# hex-gf2-mathlib
+# hex-gf2-theory
 
 Part of [`hex`](https://github.com/kim-em/hex-dev), a computer algebra
 library for Lean 4. The aim is fast executable code, fully verified, built
@@ -10,7 +10,7 @@ bitwise polynomials and their `GF(2^n)` wrappers to the generic quotient-field
 construction from
 [`hex-gfq-field`](https://github.com/leanprover/hex-gfq-field), and reaches
 Mathlib's `Polynomial (ZMod 2)` by composing with
-[`hex-poly-fp-mathlib`](https://github.com/leanprover/hex-poly-fp-mathlib). It
+[`hex-poly-fp-theory`](https://github.com/leanprover/hex-poly-fp-theory). It
 also carries finiteness, cardinality, and Mathlib's `CommRing`,
 `EuclideanDomain`, gcd-domain, and `Field` structure on the packed types.
 
@@ -18,31 +18,31 @@ also carries finiteness, cardinality, and Mathlib's `CommRing`,
 
 ```toml
 [[require]]
-name = "hex-gf2-mathlib"
-git = "https://github.com/leanprover/hex-gf2-mathlib.git"
+name = "hex-gf2-theory"
+git = "https://github.com/leanprover/hex-gf2-theory.git"
 rev = "main"
 ```
 
 ```lean
-import HexGF2Mathlib
+import HexGF2Theory
 open Hex
 
 -- Packed `F₂[x]` as Mathlib's polynomial ring, with the packed operations kept.
 noncomputable example : GF2Poly ≃+* Polynomial (ZMod 2) :=
-  HexGF2Mathlib.GF2Poly.equivPolynomial
+  HexGF2Theory.GF2Poly.equivPolynomial
 
 example (p q : GF2Poly) : p * q = GF2Poly.mul p q := rfl
 example (p q : GF2Poly) : p / q = GF2Poly.div p q := rfl
 example (p q : GF2Poly) : GCDMonoid.gcd p q = GF2Poly.gcd p q := rfl
 example (p q : GF2Poly) :
     EuclideanDomain.gcd p q = GF2Poly.gcd p q :=
-  HexGF2Mathlib.GF2Poly.euclidean_gcd_eq_packed p q
+  HexGF2Theory.GF2Poly.euclidean_gcd_eq_packed p q
 
 -- A single-word `GF(2^n)` is the generic quotient field, and has `2 ^ n` elements.
 example {n : Nat} {irr : UInt64} {hn : 0 < n} {hn64 : n < 64}
     {hirr : GF2Poly.Irreducible (GF2Poly.ofUInt64Monic irr n)} :
     Fintype.card (GF2n n irr hn hn64 hirr) = 2 ^ n :=
-  HexGF2Mathlib.GF2n.fintype_card
+  HexGF2Theory.GF2n.fintype_card
 ```
 
 # Functionality
@@ -52,7 +52,7 @@ example {n : Nat} {irr : UInt64} {hn : 0 < n} {hn64 : n < 64}
   the named directions and transport lemmas for coefficients, degree,
   arithmetic and irreducibility.
 - `GF2Poly.equivPolynomial` composes that with the prime-field equivalence from
-  [`hex-poly-fp-mathlib`](https://github.com/leanprover/hex-poly-fp-mathlib),
+  [`hex-poly-fp-theory`](https://github.com/leanprover/hex-poly-fp-theory),
   which is where a Mathlib user starts.
 - `GF2n.equiv` and `GF2nPoly.equiv` identify the single-word and
   arbitrary-degree packed `GF(2^n)` wrappers with the generic
@@ -90,7 +90,7 @@ interfaces available on the packed type. The stated
 `GF2Poly.euclidean_gcd_eq_packed` lemma identifies the gcd in Mathlib's
 recursive Bezout theorem with the executable packed gcd.
 
-The single-word wrapper, in namespace `HexGF2Mathlib.GF2n`:
+The single-word wrapper, in namespace `HexGF2Theory.GF2n`:
 
 ```lean
 def equiv : Hex.GF2n n irr hn hn64 hirr ≃+*
@@ -100,7 +100,7 @@ theorem fintype_card :
     Fintype.card (Hex.GF2n n irr hn hn64 hirr) = 2 ^ n
 ```
 
-The arbitrary-degree wrapper, in namespace `HexGF2Mathlib.GF2nPoly`:
+The arbitrary-degree wrapper, in namespace `HexGF2Theory.GF2nPoly`:
 
 ```lean
 def equiv : Hex.GF2nPoly f hirr ≃+* GenericFiniteField (f := f) (hirr := hirr) (hdeg := hdeg)
@@ -123,7 +123,7 @@ is the trivial ring where `0 = 1`.
 
 Use [`hex-gf2`](https://github.com/leanprover/hex-gf2) alone for computation;
 this package is for theorem statements and interoperability involving Mathlib.
-See the [SPEC](SPEC/hex-gf2-mathlib.md) for the correspondence contract and the
+See the [SPEC](SPEC/hex-gf2-theory.md) for the correspondence contract and the
 reason the finiteness argument does not go through the ring equivalence.
 
 # Contributing
